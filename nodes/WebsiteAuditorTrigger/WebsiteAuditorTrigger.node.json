@@ -1,0 +1,18 @@
+{
+	"node": "@website-auditor/n8n-nodes-website-auditor.websiteAuditorTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Analytics"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/website-auditor/n8n-nodes-website-auditor?tab=readme-ov-file#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/website-auditor/n8n-nodes-website-auditor?tab=readme-ov-file"
+			}
+		]
+	}
+}

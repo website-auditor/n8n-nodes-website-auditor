@@ -1,0 +1,72 @@
+{
+  "name": "@website-auditor/n8n-nodes-website-auditor",
+  "version": "0.1.0",
+  "description": "n8n nodes for Website Auditor: audit websites and their visibility in AI assistants, monitor sites, and start workflows when a site is re-audited.",
+  "license": "MIT",
+  "homepage": "https://website-auditor.io",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "website-auditor",
+    "website audit",
+    "ai visibility",
+    "geo",
+    "seo"
+  ],
+  "author": {
+    "name": "Website Auditor",
+    "email": "support@website-auditor.io",
+    "url": "https://website-auditor.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/website-auditor/n8n-nodes-website-auditor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/website-auditor/n8n-nodes-website-auditor/issues"
+  },
+  "engines": {
+    "node": ">=20.15"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "test": "node --test --test-reporter=spec \"test-dist/test/**/*.test.js\"",
+    "pretest": "rm -rf test-dist && tsc -p tsconfig.test.json",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/WebsiteAuditorApi.credentials.js",
+      "dist/credentials/WebsiteAuditorOAuth2Api.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/WebsiteAuditor/WebsiteAuditor.node.js",
+      "dist/nodes/WebsiteAuditorTrigger/WebsiteAuditorTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.6.4",
+    "@types/node": "^22.20.8",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

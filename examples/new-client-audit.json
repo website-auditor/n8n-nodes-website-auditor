@@ -1,0 +1,179 @@
+{
+  "name": "Website Auditor: new client audit",
+  "nodes": [
+    {
+      "id": "00000000-0000-4000-8000-000000000099",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -200
+      ],
+      "parameters": {
+        "content": "## New client audit\nA password-protected form takes a new client's website. The workflow audits it (up to 3 minutes, uses one audit), gets the shareable report link, adds the site to weekly monitoring and emails a summary to you.\n\nBefore activating:\n- On the form, pick a Basic Auth credential (the form asks for it, so only your team can submit).\n- On the email node, replace you@example.com with your own address and pick an SMTP credential.\n- Set the Website Auditor credential on the three Website Auditor nodes.",
+        "height": 320,
+        "width": 360
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "New client form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "New client",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Website",
+              "placeholder": "https://example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Business name"
+            },
+            {
+              "fieldLabel": "City",
+              "placeholder": "Austin, TX"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Run audit",
+      "type": "@website-auditor/n8n-nodes-website-auditor.websiteAuditor",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "audit",
+        "operation": "run",
+        "url": "={{ $json.Website }}",
+        "simplify": true,
+        "additionalFields": {
+          "businessName": "={{ $json[\"Business name\"] }}",
+          "businessCity": "={{ $json.City }}"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Get report link",
+      "type": "@website-auditor/n8n-nodes-website-auditor.websiteAuditor",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "report",
+        "operation": "get",
+        "domain": "={{ new URL($('New client form').item.json.Website).hostname }}"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Track weekly",
+      "type": "@website-auditor/n8n-nodes-website-auditor.websiteAuditor",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "trackedSite",
+        "operation": "add",
+        "domain": "={{ new URL($('New client form').item.json.Website).hostname }}",
+        "additionalFields": {
+          "businessCity": "={{ $('New client form').item.json.City }}"
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "Email summary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "reports@example.com",
+        "toEmail": "you@example.com",
+        "subject": "=Website audit: {{ $('New client form').item.json.Website }}",
+        "emailFormat": "text",
+        "text": "=AI-visibility score: {{ $('Run audit').item.json.aiVisibilityScore }}/100\nChecks failed: {{ $('Run audit').item.json.summary.failed }}\nTop issue: {{ $('Run audit').item.json.topIssues[0]?.name ?? 'none' }}\n\nFull report: {{ $('Get report link').item.json.report_url }}\n\nThe site is now re-audited every week.",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "New client form": {
+      "main": [
+        [
+          {
+            "node": "Run audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run audit": {
+      "main": [
+        [
+          {
+            "node": "Get report link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get report link": {
+      "main": [
+        [
+          {
+            "node": "Track weekly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track weekly": {
+      "main": [
+        [
+          {
+            "node": "Email summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 600
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

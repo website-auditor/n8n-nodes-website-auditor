@@ -1,0 +1,82 @@
+{
+  "name": "Website Auditor: weekly re-audit alert",
+  "nodes": [
+    {
+      "id": "00000000-0000-4000-8000-000000000099",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -200
+      ],
+      "parameters": {
+        "content": "## Weekly re-audit alert\nWhen a monitored site is re-audited, post its new AI-visibility score (from `weekly_result`) and the previous one to Slack.\n\nThe first check after the first activation fires nothing; it records where things stand. Audits you run yourself never fire it. Set the Website Auditor and Slack credentials, and the channel.",
+        "height": 260,
+        "width": 360
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "New re-audit",
+      "type": "@website-auditor/n8n-nodes-website-auditor.websiteAuditorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "event": "newReaudit",
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#client-reports"
+        },
+        "text": "=*{{ $json.domain }}* was re-audited.\nAI-visibility score: {{ $json.weekly_result?.score ?? 'n/a' }}{{ $json.weekly_result?.captured_at === $json.latest?.captured_at && $json.previous ? ' (was ' + $json.previous.score + ')' : '' }}\nNext re-audit: {{ $json.next_run_at }}",
+        "otherOptions": {}
+      }
+    }
+  ],
+  "connections": {
+    "New re-audit": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 600
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
