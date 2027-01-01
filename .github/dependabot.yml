@@ -7,6 +7,17 @@ updates:
     groups:
       minor-and-patch:
         update-types: ['minor', 'patch']
+    # Major versions of these wait until the rest of the toolchain takes them.
+    ignore:
+      # Follows the major version n8n's own lint rules and starter use.
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      # typescript-eslint supports versions below 6.1 only.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # Newer types would allow code that older supported Node versions can't run.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: 'github-actions'
     directory: '/'
