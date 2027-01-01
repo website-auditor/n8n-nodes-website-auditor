@@ -45,8 +45,8 @@
 #
 # ─── RELEASE PROCESS ───────────────────────────────────────────────────────────
 #
-# See RELEASING.md: the version bump is merged through a pull request, then
-# the matching tag (e.g. 0.2.0) is pushed, which starts this workflow.
+# The version bump is merged through a pull request, then the matching tag
+# (e.g. 0.2.0) is pushed, which starts this workflow.
 
 name: Publish
 
